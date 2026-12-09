@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#fff6fb" />
+<title>自检 / 测试 · 萝莉加密器</title>
+<style>
+  :root {
+    --bg: #fff6fb;
+    --bg-2: #f6f1ff;
+    --card: rgba(255, 255, 255, 0.84);
+    --ink: #3b2742;
+    --ink-2: #5c4466;
+    --muted: #8f7b9b;
+    --pink: #ff6fa5;
+    --purple: #9a7bff;
+    --line: rgba(110, 70, 130, 0.14);
+    --line-strong: rgba(110, 70, 130, 0.24);
+    --shadow: 0 24px 70px rgba(122, 70, 120, 0.13);
+    --radius: 24px;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    background:
+      radial-gradient(900px 600px at 8% -5%, rgba(255, 160, 200, 0.38), transparent 60%),
+      radial-gradient(800px 600px at 100% 0%, rgba(170, 155, 255, 0.28), transparent 60%),
+      linear-gradient(160deg, var(--bg), var(--bg-2));
+    background-attachment: fixed;
+  }
+  a { color: var(--pink); text-decoration: none; font-weight: 700; }
+  a:hover { text-decoration: underline; }
+  .wrap { width: min(820px, 100%); margin: 0 auto; padding: 38px 18px 40px; }
+  .back { display: inline-block; font-size: 13px; margin-bottom: 18px; }
+  h1 { margin: 0 0 6px; font-size: clamp(26px, 5vw, 36px); letter-spacing: -0.02em; color: #e85f9a; }
+  .sub { margin: 0 0 22px; color: var(--ink-2); font-size: 14px; }
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px;
+    margin: 16px 0;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+  .btn {
+    appearance: none;
+    cursor: pointer;
+    border: 1px solid var(--line-strong);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--ink);
+    padding: 11px 18px;
+    font: inherit;
+    font-weight: 700;
+    font-size: 14px;
+    transition: transform 0.12s, box-shadow 0.18s, border-color 0.18s;
+  }
+  .btn:hover { border-color: rgba(255, 111, 165, 0.45); box-shadow: 0 8px 24px rgba(122, 70, 120, 0.09); }
+  .btn:active { transform: translateY(1px) scale(0.995); }
+  .btn:disabled { opacity: 0.55; cursor: wait; }
+  .btn.primary {
+    border: none;
+    color: #fff;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    box-shadow: 0 12px 26px rgba(255, 111, 165, 0.32);
+  }
+  .summary {
+    margin-left: auto;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .summary.good { color: #1f8f6b; border-color: rgba(31, 143, 107, 0.3); background: rgba(225, 250, 241, 0.8); }
+  .summary.bad { color: #b23a5c; border-color: rgba(210, 59, 99, 0.3); background: rgba(255, 235, 240, 0.85); }
+  #results { display: grid; gap: 7px; margin-top: 16px; }
+  .test {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .test .icon { font-weight: 900; }
+  .test.pass .icon { color: #1f9e76; }
+  .test.fail { background: rgba(255, 235, 240, 0.8); border-color: rgba(255, 95, 130, 0.35); }
+  .test.fail .icon { color: #d23b63; }
+  .test .detail {
+    flex-basis: 100%;
+    white-space: pre-wrap;
+    word-break: break-all;
+    color: #9c2f4f;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .note h2 { margin: 0 0 10px; font-size: 15px; }
+  .note ul { margin: 0; padding-left: 20px; color: var(--ink-2); font-size: 13.5px; line-height: 1.9; }
+  .note code { font-family: var(--mono); font-size: 12.5px; background: rgba(255, 255, 255, 0.7); padding: 1px 5px; border-radius: 5px; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 10px 0 0; }
+  @media (max-width: 620px) {
+    .wrap { padding: 26px 12px 28px; }
+    .card { padding: 17px; border-radius: 20px; }
+    .summary { margin-left: 0; }
+    .row .btn { flex: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="back" href="index.html">← 返回加密器</a>
+  <h1>自检 / 测试</h1>
+  <p class="sub">验证已知向量、非法输入、全量 BMP 往返和码字碰撞。</p>
+
+  <section class="card">
+    <div class="row">
+      <button class="btn primary" id="run-all" type="button">运行基础测试</button>
+      <button class="btn" id="run-full" type="button">全量 BMP 往返（63,488 个）</button>
+      <button class="btn" id="run-keyed-full" type="button">密钥全量往返（63,488 个）</button>
+      <span class="summary" id="summary">尚未运行</span>
+    </div>
+    <div id="results"></div>
+  </section>
+
+  <section class="card note">
+    <h2>这些测试在验证什么</h2>
+    <ul>
+      <li><b>已知向量</b>：数字 0/3/5/9，大写 A/C/G/M/S/Y/Z，小写 a/c/z，两个转义，中文、空格，以及 0-based 下的 Unicode 12235。</li>
+      <li><b>全量 BMP 往返</b>：对 63,488 个合法 BMP 标量（排除代理项）逐个加密再解密，要求完全还原。</li>
+      <li><b>碰撞检查</b>：同一轮里把所有密文放进 <code>Map</code>，要求 63,488 个码字两两不同；这同时覆盖数字、字母、转义和名字块四类。</li>
+      <li><b>非法输入</b>：非 BMP（emoji、扩展区汉字）、孤立代理项、过多 <code>~</code>、不完整标记、不完整名字块、非 BMP 码，都应该明确报错。</li>
+      <li><b>密钥模式</b>：A+A、中+a、！+！取模、代理项密文、预设密钥、循环/截断，以及非 BMP 密钥和错误密钥结构。</li>
+      <li><b>密钥全量</b>：固定 key=A，对 63,488 个 BMP 标量做同样的往返和碰撞检查。</li>
+      <li>解密会忽略密文中的空白字符（合法密文本身不含空白），方便粘贴。</li>
+    </ul>
+  </section>
+
+  <footer>仅供娱乐 · 不是密码学安全加密 · <a href="index.html">回到加密器</a></footer>
+</main>
+
+<script src="cipher.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const { encrypt, decrypt } = window.LoliCipher;
+
+  const results = document.getElementById('results');
+  const summary = document.getElementById('summary');
+  const runAllBtn = document.getElementById('run-all');
+  const runFullBtn = document.getElementById('run-full');
+  const runKeyedFullBtn = document.getElementById('run-keyed-full');
+
+  let passed = 0;
+  let failed = 0;
+
+  function reset() {
+    results.textContent = '';
+    passed = 0;
+    failed = 0;
+    summary.textContent = '运行中…';
+    summary.className = 'summary';
+  }
+
+  function record(name, ok, detail) {
+    if (ok) passed++;
+    else failed++;
+
+    const row = document.createElement('div');
+    row.className = 'test ' + (ok ? 'pass' : 'fail');
+
+    const icon = document.createElement('span');
+    icon.className = 'icon';
+    icon.textContent = ok ? '✓' : '✕';
+
+    const label = document.createElement('span');
+    label.className = 'name';
+    label.textContent = name;
+
+    row.appendChild(icon);
+    row.appendChild(label);
+
+    if (!ok && detail) {
+      const extra = document.createElement('div');
+      extra.className = 'detail';
+      extra.textContent = detail;
+      row.appendChild(extra);
+    }
+
+    results.appendChild(row);
+  }
+
+  function finish() {
+    summary.textContent = '通过 ' + passed + ' · 失败 ' + failed;
+    summary.className = 'summary ' + (failed > 0 ? 'bad' : 'good');
+  }
+
+  function eq(name, actual, expected) {
+    const ok = actual === expected;
+    record(name, ok, ok ? '' : '期望：' + JSON.stringify(expected) + '\n实际：' + JSON.stringify(actual));
+  }
+
+  function throwsCipher(name, fn, needle) {
+    try {
+      fn();
+      record(name, false, '没有抛出异常');
+    } catch (error) {
+      const ok =
+        error &&
+        error.name === 'CipherError' &&
+        (!needle || error.message.includes(needle));
+      record(
+        name,
+        ok,
+        ok ? '' : '异常不符合预期：' + (error && error.name) + ': ' + (error && error.message)
+      );
+    }
+  }
+
+  function runKnown() {
+    eq('数字 0', encrypt('0'), '莉莉最棒啦');
+    eq('数字 3', encrypt('3'), '萝莉最最啦');
+    eq('数字 5', encrypt('5'), '莉莉最棒啦~');
+    eq('数字 9', encrypt('9'), '萝莉最棒棒~');
+
+    eq('大写 A', encrypt('A'), '莉莉天下第一');
+    eq('大写 C', encrypt('C'), '萝莉莉下第一');
+    eq('大写 G', encrypt('G'), '莉莉天下第一~');
+    eq('大写 M', encrypt('M'), '莉莉天下第一！');
+    eq('大写 S', encrypt('S'), '莉莉天下第一~！');
+    eq('大写 Y', encrypt('Y'), '莉莉天下第一~~！');
+    eq('大写 Z', encrypt('Z'), '萝萝天下第一~~！');
+
+    eq('小写 a', encrypt('a'), '莉莉世界第一');
+    eq('小写 c', encrypt('c'), '萝莉莉界第一');
+    eq('小写 z', encrypt('z'), '萝萝世界第一~~！');
+
+    eq('转义 ~', encrypt('~'), '萝莉！');
+    eq('转义 ！', encrypt('！'), '好耶！');
+
+    eq('中文“中”', encrypt('中'), '萝莉是白雪乃爱鞍马小春鞍马小春国见菜子鹰仓杏玲');
+    eq('空格', encrypt(' '), '萝莉是鞍马小春鞍马小春鞍马小春鹰仓杏玲白雪乃爱');
+    eq(
+      'Unicode 12235（0-based）',
+      encrypt(String.fromCodePoint(12235)),
+      '萝莉是国见菜子白雪乃爱白雪乃爱鹰仓杏玲渡边雏见'
+    );
+
+    eq('解密数字 9', decrypt('萝莉最棒棒~'), '9');
+    eq('解密大写 Y', decrypt('莉莉天下第一~~！'), 'Y');
+    eq('解密转义', decrypt('萝莉！好耶！'), '~！');
+    eq('往返中文', decrypt(encrypt('萝莉最棒啦')), '萝莉最棒啦');
+    eq('往返混合文本', decrypt(encrypt('A1中~！ a')), 'A1中~！ a');
+    eq('空字符串', encrypt('') + '|' + decrypt(''), '|');
+    eq('解密忽略密文空白', decrypt(' 莉莉最棒啦~\n'), '5');
+  }
+
+  function runInvalid() {
+    throwsCipher('拒绝 emoji', function () { encrypt('😀'); }, '非 BMP');
+    throwsCipher('拒绝孤立代理项', function () { encrypt('\uD800'); }, '代理项');
+    throwsCipher('拒绝数字基本串', function () { decrypt('萝莉最棒啦'); }, '数字块');
+    throwsCipher('拒绝数字后过多 ~', function () { decrypt('莉莉最棒啦~~'); }, '过多');
+    throwsCipher('拒绝不完整 ~~', function () { decrypt('莉莉天下第一~~'); }, '非法标记');
+    throwsCipher('拒绝不完整名字块', function () { decrypt('萝莉是'); }, '名字块不完整');
+    throwsCipher(
+      '拒绝非 BMP 码',
+      function () { decrypt('萝莉是风又音里渡边雏见渡边雏见鹰仓杏玲风又音里'); },
+      'BMP'
+    );
+    throwsCipher(
+      '拒绝代理项码',
+      function () { decrypt('萝莉是渡边雏见渡边雏见白雪乃爱丹花伊吹风又音里'); },
+      'BMP'
+    );
+    throwsCipher('拒绝未知字符', function () { decrypt('abc'); }, '无法识别');
+    throwsCipher('拒绝不完整“好耶”', function () { decrypt('好'); }, '好耶');
+  }
+
+  function runKeyedKnown() {
+    eq('密钥 A+A', encrypt('A', 'A'), '萝莉是鞍马小春鞍马小春国见菜子鹰仓杏玲鞍马小春');
+    eq('密钥 中+a', encrypt('中', 'a'), '萝莉是白雪乃爱鞍马小春国见菜子国见菜子鞍马小春');
+    eq('密钥取模（！+！）', encrypt('！', '！'), '萝莉是风又音里渡边雏见鞍马小春白雪乃爱风又音里');
+    eq(
+      '密钥代理项数字（U+D7BF + A）',
+      encrypt('\uD7BF', 'A'),
+      '萝莉是渡边雏见渡边雏见白雪乃爱丹花伊吹风又音里'
+    );
+    eq(
+      '解密密钥代理项数字',
+      decrypt('萝莉是渡边雏见渡边雏见白雪乃爱丹花伊吹风又音里', 'A'),
+      '\uD7BF'
+    );
+    eq('密钥预设（朝武芳乃）', decrypt(encrypt('A1中~！', '朝武芳乃'), '朝武芳乃'), 'A1中~！');
+    eq('密钥循环（ABC + AB）', decrypt(encrypt('ABC', 'AB'), 'AB'), 'ABC');
+    eq('密钥长于明文（A + XYZ）', decrypt(encrypt('A', 'XYZ'), 'XYZ'), 'A');
+    eq('空密钥 = 原版', encrypt('A', ''), '莉莉天下第一');
+    eq('密钥解密', decrypt('萝莉是鞍马小春鞍马小春国见菜子鹰仓杏玲鞍马小春', 'A'), 'A');
+  }
+
+  function runKeyedInvalid() {
+    throwsCipher('拒绝非 BMP 密钥', function () { encrypt('A', '😀'); }, 'BMP');
+    throwsCipher('拒绝代理项密钥', function () { encrypt('A', '\uD800'); }, 'BMP');
+    throwsCipher('拒绝非密钥模式密文', function () { decrypt('莉莉最棒啦', 'A'); }, '密钥模式');
+    throwsCipher(
+      '拒绝密钥模式数字超过 65535',
+      function () { decrypt('萝莉是谷仓芽瑠鞍马小春鞍马小春鞍马小春鞍马小春', 'A'); },
+      'BMP'
+    );
+    throwsCipher(
+      '错误密钥产生代理项时报错',
+      function () { decrypt('萝莉是鞍马小春鞍马小春鞍马小春鞍马小春鞍马小春', '\u2800'); },
+      '密钥'
+    );
+  }
+
+  function runAll() {
+    reset();
+    runKnown();
+    runInvalid();
+    runKeyedKnown();
+    runKeyedInvalid();
+    finish();
+  }
+
+  function setFullBusy(busy) {
+    runAllBtn.disabled = busy;
+    runFullBtn.disabled = busy;
+    runKeyedFullBtn.disabled = busy;
+  }
+
+  async function runBmpFull(kind) {
+    reset();
+    summary.textContent = kind === 'keyed' ? '密钥全量 BMP 往返中…' : '全量 BMP 往返中…';
+    setFullBusy(true);
+
+    await new Promise(function (resolve) {
+      setTimeout(resolve, 30);
+    });
+
+    // 先跑全部基础测试，再跑全量，这样一次「全量」就是完整的自检。
+    runKnown();
+    runInvalid();
+    runKeyedKnown();
+    runKeyedInvalid();
+
+    const seen = new Map();
+    let count = 0;
+    const key = kind === 'keyed' ? 'A' : undefined;
+
+    try {
+      for (let cp = 0; cp <= 0xffff; cp++) {
+        if (cp >= 0xd800 && cp <= 0xdfff) continue;
+
+        const ch = String.fromCodePoint(cp);
+        const enc = encrypt(ch, key);
+
+        if (seen.has(enc)) {
+          throw new Error('码字碰撞：U+' + cp.toString(16) + ' 与 ' + seen.get(enc));
+        }
+        seen.set(enc, 'U+' + cp.toString(16));
+
+        const dec = decrypt(enc, key);
+        if (dec !== ch) {
+          throw new Error('往返失败：U+' + cp.toString(16));
+        }
+
+        count++;
+
+        if ((cp & 0x1fff) === 0) {
+          await new Promise(function (resolve) {
+            setTimeout(resolve, 0);
+          });
+        }
+      }
+
+      if (seen.size !== count) {
+        throw new Error('映射表大小 ' + seen.size + ' 与标量数 ' + count + ' 不一致');
+      }
+
+      const label = kind === 'keyed' ? '密钥全量 BMP 往返' : '全量 BMP 往返';
+      record(label + '（' + count + ' 个标量，' + seen.size + ' 个唯一码字）', true);
+    } catch (error) {
+      record(
+        kind === 'keyed' ? '密钥全量 BMP 测试' : '全量 BMP 测试',
+        false,
+        error && error.message ? error.message : String(error)
+      );
+    } finally {
+      setFullBusy(false);
+      finish();
+    }
+  }
+
+  function runFull() {
+    return runBmpFull('original');
+  }
+
+  function runKeyedFull() {
+    return runBmpFull('keyed');
+  }
+
+  runAllBtn.addEventListener('click', runAll);
+  runFullBtn.addEventListener('click', runFull);
+  runKeyedFullBtn.addEventListener('click', runKeyedFull);
+
+  runAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#fff6fb" />
+<meta name="description" content="萝莉加密器：数字、大小写字母、中文与符号的可逆趣味编码，纯前端、零构建、可直接静态部署。" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 55C18 44 6 34 6 22 6 13 13 7 21 7c5 0 9 2 11 6 2-4 6-6 11-6 8 0 15 6 15 15 0 12-12 22-26 33z' fill='%23ff6fa5'/%3E%3C/svg%3E" />
+<!-- @@UI_TEXT@@ -->
+<title>Loli Cipher · Made By 炫彩小云雀</title>
+<style>
+  :root {
+    --bg: #fff6fb;
+    --bg-2: #f6f1ff;
+    --card: rgba(255, 255, 255, 0.82);
+    --ink: #3b2742;
+    --ink-2: #5c4466;
+    --muted: #8f7b9b;
+    --pink: #ff6fa5;
+    --pink-2: #ff9dc2;
+    --purple: #9a7bff;
+    --line: rgba(110, 70, 130, 0.14);
+    --line-strong: rgba(110, 70, 130, 0.24);
+    --shadow: 0 24px 70px rgba(122, 70, 120, 0.13);
+    --shadow-sm: 0 8px 24px rgba(122, 70, 120, 0.09);
+    --radius: 24px;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    background:
+      radial-gradient(900px 600px at 8% -5%, rgba(255, 160, 200, 0.38), transparent 60%),
+      radial-gradient(800px 600px at 100% 0%, rgba(170, 155, 255, 0.28), transparent 60%),
+      radial-gradient(900px 700px at 50% 110%, rgba(255, 205, 230, 0.5), transparent 65%),
+      linear-gradient(160deg, var(--bg), var(--bg-2));
+    background-attachment: fixed;
+  }
+
+  ::selection { background: rgba(255, 111, 165, 0.28); }
+
+  .wrap {
+    width: min(880px, 100%);
+    margin: 0 auto;
+    padding: 44px 18px 40px;
+  }
+
+  .hero { text-align: center; margin-bottom: 26px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid var(--line);
+    color: var(--pink);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    box-shadow: var(--shadow-sm);
+  }
+  .badge::before { content: "♡"; font-size: 13px; letter-spacing: 0; }
+
+  h1 {
+    margin: 14px 0 8px;
+    font-size: clamp(30px, 6vw, 46px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #e85f9a;
+  }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    h1 {
+      background: linear-gradient(120deg, #ff5f9e 0%, #b47cff 55%, #6f9cff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  }
+
+  .sub { margin: 0; color: var(--ink-2); font-size: 15px; }
+  .privacy { margin: 10px 0 0; color: var(--muted); font-size: 12.5px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px;
+    margin: 18px 0;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .tabs {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid var(--line);
+    gap: 4px;
+    margin-bottom: 18px;
+  }
+  .tab {
+    appearance: none;
+    border: none;
+    cursor: pointer;
+    padding: 9px 24px;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-weight: 700;
+    font-size: 14px;
+    transition: color 0.18s, background 0.18s, box-shadow 0.18s;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.active {
+    color: #fff;
+    background: linear-gradient(135deg, var(--pink), #b47cff);
+    box-shadow: 0 8px 20px rgba(255, 111, 165, 0.3);
+  }
+
+  .panel { margin: 0; }
+
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 0 0 8px;
+    text-transform: uppercase;
+  }
+
+  .key-field { margin-bottom: 16px; }
+  .key-controls { display: flex; gap: 9px; align-items: stretch; }
+  .key-controls input,
+  .key-controls select {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--ink);
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+  }
+  .key-controls input { flex: 1; min-width: 0; }
+  .key-controls select { width: 175px; flex: 0 0 auto; cursor: pointer; }
+  .key-controls input::placeholder { color: #b7a6c1; }
+  .key-controls input:focus,
+  .key-controls select:focus {
+    border-color: rgba(255, 111, 165, 0.55);
+    box-shadow: 0 0 0 4px rgba(255, 111, 165, 0.12);
+    background: #fff;
+  }
+  .key-hint { margin: 7px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+
+  textarea {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--ink);
+    padding: 14px 16px;
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+  }
+  textarea::placeholder { color: #b7a6c1; }
+  textarea:focus {
+    border-color: rgba(255, 111, 165, 0.55);
+    box-shadow: 0 0 0 4px rgba(255, 111, 165, 0.12);
+    background: #fff;
+  }
+
+  #input { min-height: 150px; }
+  #output {
+    min-height: 180px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.75;
+    background: rgba(255, 250, 253, 0.85);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .output-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .output-head .field-label { margin: 0; }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 18px 0;
+  }
+
+  .btn {
+    appearance: none;
+    cursor: pointer;
+    border: 1px solid var(--line-strong);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--ink);
+    padding: 11px 20px;
+    font: inherit;
+    font-weight: 700;
+    font-size: 14px;
+    transition: transform 0.12s, box-shadow 0.18s, border-color 0.18s, background 0.18s;
+  }
+  .btn:hover {
+    border-color: rgba(255, 111, 165, 0.45);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn:active { transform: translateY(1px) scale(0.995); }
+  .btn.primary {
+    flex: 1;
+    min-width: 150px;
+    border: none;
+    color: #fff;
+    background: linear-gradient(135deg, var(--pink) 0%, #b47cff 100%);
+    box-shadow: 0 12px 26px rgba(255, 111, 165, 0.32);
+  }
+  .btn.primary:hover { box-shadow: 0 16px 34px rgba(255, 111, 165, 0.4); }
+  .btn.tiny {
+    padding: 7px 13px;
+    font-size: 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.8);
+  }
+
+  .error {
+    margin: 4px 0 16px;
+    padding: 13px 15px;
+    border-radius: 14px;
+    background: rgba(255, 235, 240, 0.9);
+    border: 1px solid rgba(255, 95, 130, 0.35);
+    color: #9c2f4f;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .error[hidden] { display: none; }
+  .error-title { font-weight: 800; margin-bottom: 3px; }
+  .error-detail { color: #a94a66; }
+  .error-snippet {
+    display: block;
+    margin-top: 8px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.7);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #7d3a52;
+    word-break: break-all;
+  }
+
+  footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 8px 4px 0;
+  }
+  footer a { color: var(--pink); text-decoration: none; font-weight: 700; }
+  footer a:hover { text-decoration: underline; }
+
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translate(-50%, 12px);
+    background: rgba(59, 39, 66, 0.94);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 100;
+    max-width: 86vw;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 620px) {
+    .wrap { padding: 30px 12px 28px; }
+    .card { padding: 17px; border-radius: 20px; }
+    .tabs { display: flex; width: 100%; }
+    .tab { flex: 1; padding: 9px 12px; }
+    .key-controls { flex-direction: column; }
+    .key-controls input { flex: none; }
+    .key-controls select { width: 100%; }
+    .key-controls input, .key-controls select { font-size: 16px; }
+    .btn.primary { min-width: 0; }
+    .actions .btn { flex: 1; }
+    .actions .btn.primary { flex-basis: 100%; }
+    #input, #output { font-size: 16px; }
+    footer { flex-direction: column; gap: 6px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <!-- @@UI_TEXT@@ -->
+    <div class="badge">Loli Cipher</div>
+    <!-- @@UI_TEXT@@ -->
+    <h1>萝莉加密算法</h1>
+    <!-- @@UI_TEXT@@ -->
+    <p class="sub">让语言更可爱</p>
+    <!-- @@UI_TEXT@@ -->
+    <p class="privacy">像星星一样遥远，所以才会觉得美丽么...</p>
+  </header>
+
+  <section class="card">
+    <!-- @@UI_TEXT@@ -->
+    <div class="tabs" role="tablist" aria-label="身份">
+      <!-- @@UI_TEXT@@ -->
+      <button class="tab active" type="button" role="tab" aria-selected="true" data-mode="encrypt">约定</button>
+      <!-- @@UI_TEXT@@ -->
+      <button class="tab" type="button" role="tab" aria-selected="false" data-mode="decrypt">兑现</button>
+    </div>
+
+    <div class="key-field">
+      <!-- @@UI_TEXT@@ -->
+      <label class="field-label" for="key" id="key-label">密钥（可选）</label>
+      <div class="key-controls">
+        <!-- @@UI_TEXT@@ -->
+        <input id="key" type="text" spellcheck="false" autocomplete="off" placeholder="输入任意字符串；留空 = 原版" />
+        <!-- @@UI_TEXT@@ -->
+        <select id="key-preset" aria-label="预设密钥">
+          <!-- @@UI_TEXT@@ -->
+          <option value="">选择预设…（可选）</option>
+          <!-- @@UI_TEXT@@ -->
+          <option>朝武芳乃</option>
+          <!-- @@UI_TEXT@@ -->
+          <option>常陆茉子</option>
+          <!-- @@UI_TEXT@@ -->
+          <option>四季夏目</option>
+          <!-- @@UI_TEXT@@ -->
+          <option>锦明日海</option>
+          <!-- @@UI_TEXT@@ -->
+          <option>白雪乃爱</option>
+          <!-- @@UI_TEXT@@ -->
+          <option>小云雀来海</option>
+          <!-- @@UI_TEXT@@ -->
+          <option>辉由奈</option>
+          <!-- @@UI_TEXT@@ -->
+          <option>十色煌</option>
+          <!-- @@UI_TEXT@@ -->
+          <option>仓科明日香</option>
+          <!-- @@UI_TEXT@@ -->
+          <option>圣代桥冰织</option>
+        </select>
+      </div>
+      <!-- @@UI_TEXT@@ -->
+      <p class="key-hint" id="key-hint">留空 = 原版；填写后所有字符统一按 Unicode 与密钥逐字相加（模 65536），解密需相同密钥。</p>
+    </div>
+
+    <div class="panel">
+      <!-- @@UI_TEXT@@ -->
+      <label class="field-label" for="input" id="input-label">约定</label>
+      <!-- @@UI_TEXT@@ -->
+      <textarea id="input" spellcheck="false" autocomplete="off" placeholder="请输入你许下的约定……"></textarea>
+      <div class="meta">
+        <!-- @@UI_TEXT@@ -->
+        <span id="input-count">0 字</span>
+        <!-- @@UI_TEXT@@ -->
+        <span id="hint">支持混合文本：数字、大小写字母、中文、符号、空格</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <!-- @@UI_TEXT@@ -->
+      <button class="btn primary" id="run" type="button">兑现</button>
+      <!-- @@UI_TEXT@@ -->
+      <button class="btn" id="swap" type="button" title="把输出放回输入并切换模式">交换</button>
+      <!-- @@UI_TEXT@@ -->
+      <button class="btn" id="clear" type="button">忘却</button>
+    </div>
+
+    <div class="error" id="error" role="alert" hidden></div>
+
+    <div class="panel">
+      <div class="output-head">
+        <!-- @@UI_TEXT@@ -->
+        <label class="field-label" for="output" id="output-label">许下的约定</label>
+        <!-- @@UI_TEXT@@ -->
+        <button class="btn tiny" id="copy" type="button">复制</button>
+      </div>
+      <!-- @@UI_TEXT@@ -->
+      <textarea id="output" readonly spellcheck="false" placeholder="约定已成……"></textarea>
+      <div class="meta">
+        <!-- @@UI_TEXT@@ -->
+        <span id="output-count">0 字</span>
+        <!-- @@UI_TEXT@@ -->
+        <span id="status" aria-live="polite">等待输入</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <!-- @@UI_TEXT@@ -->
+    <span>仅供娱乐 · 不是密码学安全加密</span>
+    <!-- @@UI_TEXT@@ -->
+    <a href="tests.html">自检 / 测试</a>
+  </footer>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <!-- @@UI_TEXT@@ -->
+  <p style="text-align:center;color:#9c2f4f">需要启用 JavaScript 才能使用萝莉加密器。</p>
+</noscript>
+
+<script src="cipher.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const { encrypt, decrypt } = window.LoliCipher;
+
+  const $ = (id) => document.getElementById(id);
+  const input = $('input');
+  const output = $('output');
+  const runBtn = $('run');
+  const swapBtn = $('swap');
+  const clearBtn = $('clear');
+  const copyBtn = $('copy');
+  const keyInput = $('key');
+  const presetSelect = $('key-preset');
+  const presetValues = Array.from(presetSelect.options).map(function (option) {
+    return option.value;
+  }).filter(Boolean);
+  const inputLabel = $('input-label');
+  const outputLabel = $('output-label');
+  const inputCount = $('input-count');
+  const outputCount = $('output-count');
+  const errorBox = $('error');
+  const status = $('status');
+  const toast = $('toast');
+  const tabs = Array.from(document.querySelectorAll('.tab'));
+
+  let mode = 'encrypt';
+  let toastTimer = null;
+
+  function countChars(text) {
+    // 有代理项时按码点计数，否则直接取长度（密文全是 BMP，走快路径）。
+    if (/[\uD800-\uDFFF]/.test(text)) return Array.from(text).length;
+    return text.length;
+  }
+
+  function hideError() {
+    errorBox.hidden = true;
+    errorBox.textContent = '';
+  }
+
+  function showError(title, detail, snippet) {
+    errorBox.hidden = false;
+    errorBox.textContent = '';
+
+    const heading = document.createElement('div');
+    heading.className = 'error-title';
+    heading.textContent = title;
+
+    const message = document.createElement('div');
+    message.className = 'error-detail';
+    message.textContent = detail;
+
+    errorBox.appendChild(heading);
+    errorBox.appendChild(message);
+
+    if (snippet) {
+      const code = document.createElement('code');
+      code.className = 'error-snippet';
+      code.textContent = snippet;
+      errorBox.appendChild(code);
+    }
+  }
+
+  function snippetAround(text, position, radius) {
+    const r = typeof radius === 'number' ? radius : 14;
+    const start = Math.max(0, position - r);
+    const end = Math.min(text.length, position + r + 1);
+    return (start > 0 ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '');
+  }
+
+  function updateCounts() {
+    // @@UI_TEXT@@
+    inputCount.textContent = countChars(input.value) + ' 字';
+    // @@UI_TEXT@@
+    outputCount.textContent = countChars(output.value) + ' 字';
+  }
+
+  function syncPreset() {
+    const value = keyInput.value;
+    presetSelect.value = presetValues.includes(value) ? value : '';
+  }
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toast.classList.remove('show');
+    }, 1800);
+  }
+
+  function setMode(nextMode) {
+    mode = nextMode === 'decrypt' ? 'decrypt' : 'encrypt';
+    const isEncrypt = mode === 'encrypt';
+
+    tabs.forEach(function (tab) {
+      const active = tab.dataset.mode === mode;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+
+    // @@UI_TEXT@@
+    inputLabel.textContent = isEncrypt ? '约定' : '兑现';
+    // @@UI_TEXT@@
+    outputLabel.textContent = isEncrypt ? '兑现' : '约定';
+    // @@UI_TEXT@@
+    runBtn.textContent = isEncrypt ? '许下约定' : '兑现约定';
+    // @@UI_TEXT@@
+    input.placeholder = isEncrypt ? '许下约定……' : '兑现约定……';
+    // @@UI_TEXT@@
+    output.placeholder = isEncrypt ? '请一定，重视……' : '那时候，我说……';
+
+    hideError();
+    updateCounts();
+  }
+
+  function run() {
+    hideError();
+    status.textContent = '';
+
+    const text = input.value;
+    if (!text) {
+      output.value = '';
+      // @@UI_TEXT@@
+      status.textContent = '等待输入';
+      updateCounts();
+      return;
+    }
+
+    try {
+      const result = mode === 'encrypt' ? encrypt(text, keyInput.value) : decrypt(text, keyInput.value);
+      output.value = result;
+      // @@UI_TEXT@@
+      status.textContent = mode === 'encrypt' ? '加密完成' : '解密完成';
+    } catch (error) {
+      output.value = '';
+      if (error && error.name === 'CipherError') {
+        if (error.field === 'key') {
+          // @@UI_TEXT@@
+          const keyWhere = '第 ' + (error.position + 1) + ' 个字符附近';
+          // @@UI_TEXT@@
+          showError('密钥错误', keyWhere + '：' + error.message, snippetAround(keyInput.value, error.position));
+        } else {
+          const position = typeof error.position === 'number' ? error.position : 0;
+          const source = mode === 'decrypt' ? text.replace(/\s+/g, '') : text;
+          // @@UI_TEXT@@
+          const where = '第 ' + (position + 1) + ' 个字符附近';
+          showError(
+            // @@UI_TEXT@@
+            mode === 'encrypt' ? '加密失败' : '解密失败',
+            where + '：' + error.message,
+            snippetAround(source, position)
+          );
+        }
+      } else {
+        // @@UI_TEXT@@
+        showError('出错了', error && error.message ? error.message : String(error), '');
+      }
+    }
+
+    updateCounts();
+  }
+
+  function swap() {
+    const out = output.value;
+    if (!out) {
+      // @@UI_TEXT@@
+      showToast('输出为空，先运行一次');
+      return;
+    }
+    input.value = out;
+    output.value = '';
+    setMode(mode === 'encrypt' ? 'decrypt' : 'encrypt');
+    run();
+    input.focus();
+  }
+
+  function clearAll() {
+    input.value = '';
+    output.value = '';
+    hideError();
+    status.textContent = '';
+    updateCounts();
+    input.focus();
+  }
+
+  async function copyOutput() {
+    const text = output.value;
+    if (!text) {
+      // @@UI_TEXT@@
+      showToast('没有可复制的内容');
+      return;
+    }
+
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        const ok = document.execCommand('copy');
+        helper.remove();
+        if (!ok) throw new Error('copy failed');
+      }
+      // @@UI_TEXT@@
+      showToast('已复制');
+    } catch (error) {
+      output.focus();
+      output.select();
+      // @@UI_TEXT@@
+      showToast('自动复制失败，已选中文本');
+    }
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      setMode(tab.dataset.mode);
+    });
+  });
+
+  runBtn.addEventListener('click', run);
+  swapBtn.addEventListener('click', swap);
+  clearBtn.addEventListener('click', clearAll);
+  copyBtn.addEventListener('click', copyOutput);
+
+  keyInput.addEventListener('input', function () {
+    syncPreset();
+    hideError();
+    status.textContent = '';
+  });
+
+  presetSelect.addEventListener('change', function () {
+    if (presetSelect.value) {
+      keyInput.value = presetSelect.value;
+    } else {
+      keyInput.value = '';
+    }
+    keyInput.focus();
+    syncPreset();
+    hideError();
+    status.textContent = '';
+  });
+
+  input.addEventListener('input', function () {
+    updateCounts();
+    hideError();
+    status.textContent = '';
+  });
+
+  input.addEventListener('keydown', function (event) {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+      event.preventDefault();
+      run();
+    }
+  });
+
+  setMode('encrypt');
+  updateCounts();
+  syncPreset();
+})();
+</script>
+</body>
+</html>
